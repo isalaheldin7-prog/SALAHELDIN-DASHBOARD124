@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trading Journal Pro 2026 - Official</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --bg: #0f172a; --sidebar-bg: #1e293b; --card-bg: #111827;
+            --accent: #3b82f6; --text: #f1f5f9; --success: #10b981;
+            --danger: #f43f5e; --be-blue: #0ea5e9; --neutral: #64748b;
+        }
+        * { box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { margin: 0; background: var(--bg); color: var(--text); display: flex; overflow-x: hidden; }
+
+        /* Sidebar */
+        .sidebar { 
+            width: 260px; background: var(--sidebar-bg); height: 100vh; 
+            position: fixed; right: -260px; top: 0; transition: 0.4s; 
+            z-index: 9999; border-left: 1px solid #334155; 
+        }
+        .sidebar.active { right: 0; }
+        .sidebar ul { list-style: none; padding: 0; margin-top: 20px; }
+        .sidebar li { padding: 15px 25px; cursor: pointer; display: flex; align-items: center; gap: 10px; color: var(--neutral); transition: 0.2s; }
+        .sidebar li:hover { background: rgba(59, 130, 246, 0.1); color: white; }
+
+        /* Main Content */
+        .main { flex: 1; padding: 20px; width: 100%; transition: 0.3s; }
+        header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 25px; background: var(--sidebar-bg); padding: 15px; border-radius: 12px; border: 1px solid #334155; }
+        
+        /* Stats Cards */
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 20px; }
+        .card { background: var(--card-bg); padding: 15px; border-radius: 12px; border: 1px solid #1f2937; text-align: center; }
+        .card h5 { margin: 0; font-size: 0.65rem; color: var(--neutral); text-transform: uppercase; }
+        .card p { margin: 8px 0 0; font-size: 1rem; font-weight: bold; }
+
+        /* Forms */
+        .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; background: var(--card-bg); padding: 20px; border-radius: 15px; border: 1px solid #1f2937; }
+        .form-group { display: flex; flex-direction: column; gap: 4px; }
+        input, select, textarea { padding: 10px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: white; outline: none; transition: 0.3s; }
+        input:focus { border-color: var(--accent); }
+
+        /* News & Tables */
+        .news-item { display: flex; justify-content: space-between; padding: 12px; border-radius: 10px; background: #1e293b; margin-bottom: 10px; border-right: 5px solid #94a3b8; }
+        .table-wrapper { overflow-x: auto; background: var(--card-bg); border-radius: 12px; border: 1px solid #1f2937; }
+        table { width: 100%; border-collapse: collapse; min-width: 1100px; text-align: right; }
+        th { background: #1e293b; padding: 12px; color: var(--neutral); font-size: 0.8rem; border-bottom: 1px solid #334155; }
+        td { padding: 12px; border-bottom: 1px solid #1f2937; font-size: 0.85rem; }
+
+        /* Calendar */
+        .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+        .day-box { min-height: 80px; background: #1e293b; border-radius: 8px; padding: 8px; font-size: 0.7rem; border: 1px solid #334155; }
+        .day-profit { border-color: var(--success); background: rgba(16, 185, 129, 0.05); }
+        .day-loss { border-color: var(--danger); background: rgba(244, 63, 94, 0.05); }
+
+        .hidden { display: none; }
+        .btn-primary { grid-column: span 2; padding: 15px; background: var(--accent); color: white; border: none; border-radius: 10px; font-weight: bold; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <nav class="sidebar" id="sidebar">
+        <div style="padding: 25px; text-align: center; border-bottom: 1px solid #334155; color: var(--accent); font-weight: bold;">JOURNAL PRO</div>
+        <ul>
+            <li onclick="showSection('dashboard')"><i data-lucide="layout-dashboard"></i> Dashboard</li>
+            <li onclick="showSection('add-trade')"><i data-lucide="plus-circle"></i> Add Trade</li>
+            <li onclick="showSection('history')"><i data-lucide="list"></i> Trade Log</li>
+            <li onclick="showSection('news-sec')"><i data-lucide="rss"></i> News Feed</li>
+            <li onclick="showSection('calendar-sec')"><i data-lucide="calendar"></i> Calendar</li>
+            <li onclick="showSection('settings-sec')"><i data-lucide="settings"></i> Settings</li>
+        </ul>
+    </nav>
+
+    <div class="main">
+        <header>
+            <button onclick="document.getElementById('sidebar').classList.toggle('active')" style="background:none; border:none; color:white; font-size:24px; cursor:pointer;">☰</button>
+            <h3 id="page-title">Dashboard</h3>
+            <div id="clock" style="font-size: 0.8rem; color: var(--neutral);"></div>
+        </header>
+
+        <section id="dashboard">
+            <div class="stats-grid">
+                <div class="card"><h5>Capital</h5><p id="stat-cap">$0</p></div>
+                <div class="card"><h5>Balance</h5><p id="stat-bal">$0</p></div>
+                <div class="card"><h5>Target Rem.</h5><p id="stat-target">$0</p></div>
+                <div class="card"><h5>Max DD Rem.</h5><p id="stat-mdd">$0</p></div>
+                <div class="card"><h5>Win Rate</h5><p id="stat-wr">0%</p></div>
+                <div class="card"><h5>Largest Win</h5><p id="stat-lwin" style="color:var(--success)">$0</p></div>
+                <div class="card"><h5>Largest Loss</h5><p id="stat-lloss" style="color:var(--danger)">$0</p></div>
+                <div class="card"><h5>Account %</h5><p id="stat-perc">0%</p></div>
+            </div>
+            <div style="height: 350px; background: var(--card-bg); padding: 20px; border-radius: 15px; border: 1px solid #1f2937;">
+                <canvas id="mainChart"></canvas>
+            </div>
+        </section>
+
+        <section id="add-trade" class="hidden">
+            <form id="tradeForm" class="form-grid">
+                <div class="form-group"><label>التاريخ</label><input type="date" id="t-date" required></div>
+                <div class="form-group"><label>الزوج</label><input type="text" id="t-asset" placeholder="XAUUSD" required></div>
+                <div class="form-group"><label>النوع</label><select id="t-type"><option>Buy</option><option>Sell</option></select></div>
+                <div class="form-group"><label>اللوت</label><input type="number" id="t-lot" step="0.01" oninput="calcPL()"></div>
+                <div class="form-group"><label>الدخول</label><input type="number" id="t-entry" step="any" oninput="calcPL()"></div>
+                <div class="form-group"><label>الخروج</label><input type="number" id="t-exit" step="any" oninput="calcPL()"></div>
+                <div class="form-group"><label>P/L ($)</label><input type="number" id="t-pl" step="any" placeholder="يُحسب تلقائياً..."></div>
+                <div class="form-group"><label>حالة الإغلاق</label>
+                    <select id="t-status" onchange="adjustStatus()">
+                        <option value="Manual">تعديل حسب الحالة...</option>
+                        <option value="TP">هدف (TP)</option>
+                        <option value="SL">ستوب (SL)</option>
+                        <option value="BE">نقطة دخول (BE)</option>
+                    </select>
+                </div>
+                <div class="form-group" style="grid-column: span 2;"><label>رابط الصفقة</label><input type="url" id="t-link" placeholder="TradingView Link"></div>
+                <div class="form-group"><label>الاستراتيجية</label><input type="text" id="t-strat"></div>
+                <div class="form-group"><label>الجلسة</label><select id="t-sess"><option>London</option><option>NY</option><option>Asia</option></select></div>
+                <button type="submit" class="btn-primary">حفظ في السجل</button>
+            </form>
+        </section>
+
+        <section id="news-sec" class="hidden">
+            <div id="news-list">جاري جلب الأخبار من Forex Factory...</div>
+        </section>
+
+        <section id="history" class="hidden">
+            <div class="table-wrapper">
+                <table id="tradeTable">
+                    <thead>
+                        <tr><th>التاريخ</th><th>الزوج</th><th>النوع</th><th>P/L</th><th>الحالة</th><th>الرابط</th><th>حذف</th></tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="settings-sec" class="hidden">
+            <div class="form-grid">
+                <div class="form-group"><label>رأس المال (Capital)</label><input type="number" id="s-cap"></div>
+                <div class="form-group"><label>Max DD (%)</label><input type="number" id="s-mdd"></div>
+                <div class="form-group"><label>Target (%)</label><input type="number" id="s-target"></div>
+                <button onclick="saveSettings()" class="btn-primary" style="background:var(--success)">تحديث الإعدادات</button>
+            </div>
+        </section>
+
+        <section id="calendar-sec" class="hidden">
+            <div id="calendar-grid" class="calendar-grid"></div>
+        </section>
+    </div>
+
+    <script>
+        let trades = JSON.parse(localStorage.getItem('trades')) || [];
+        let settings = JSON.parse(localStorage.getItem('settings')) || { cap: 10000, mdd: 10, target: 10 };
+
+        function showSection(id) {
+            document.querySelectorAll('section').forEach(s => s.classList.add('hidden'));
+            document.getElementById(id).classList.remove('hidden');
+            document.getElementById('sidebar').classList.remove('active');
+            document.getElementById('page-title').innerText = id.toUpperCase();
+            if(id === 'dashboard') renderDashboard();
+            if(id === 'news-sec') fetchNews();
+            if(id === 'history') renderHistory();
+            if(id === 'calendar-sec') renderCalendar();
+        }
+
+        // حساب P/L تلقائي
+        function calcPL() {
+            const entry = parseFloat(document.getElementById('t-entry').value);
+            const exit = parseFloat(document.getElementById('t-exit').value);
+            const lot = parseFloat(document.getElementById('t-lot').value) || 1;
+            const type = document.getElementById('t-type').value;
+            if(!isNaN(entry) && !isNaN(exit)) {
+                let diff = (type === 'Buy') ? (exit - entry) : (entry - exit);
+                document.getElementById('t-pl').value = (diff * lot * 100).toFixed(2);
+            }
+        }
+
+        function adjustStatus() {
+            const status = document.getElementById('t-status').value;
+            const plField = document.getElementById('t-pl');
+            let val = Math.abs(parseFloat(plField.value) || 0);
+            if(status === 'SL') plField.value = -val;
+            if(status === 'TP') plField.value = val;
+            if(status === 'BE') plField.value = 0;
+        }
+
+        async function fetchNews() {
+            const container = document.getElementById('news-list');
+            try {
+                const res = await fetch('https://api.allorigins.win/get?url=' + encodeURIComponent('https://www.forexfactory.com/ff_calendar_thisweek.xml'));
+                const data = await res.json();
+                const xml = new DOMParser().parseFromString(data.contents, "text/xml");
+                const items = xml.getElementsByTagName('event');
+                container.innerHTML = '';
+                Array.from(items).slice(0, 20).forEach(i => {
+                    const impact = i.getElementsByTagName('impact')[0]?.textContent;
+                    const color = impact === 'High' ? 'var(--danger)' : impact === 'Medium' ? 'orange' : 'var(--success)';
+                    container.innerHTML += `<div class="news-item" style="border-right-color:${color}">
+                        <div><strong>${i.getElementsByTagName('country')[0]?.textContent}: ${i.getElementsByTagName('title')[0]?.textContent}</strong><br>
+                        <small>${i.getElementsByTagName('date')[0]?.textContent} | ${i.getElementsByTagName('time')[0]?.textContent}</small></div>
+                        <div style="color:${color}; font-weight:bold;">${impact}</div></div>`;
+                });
+            } catch (e) { container.innerHTML = "خطأ في جلب الأخبار."; }
+        }
+
+        function renderDashboard() {
+            const totalPL = trades.reduce((a, b) => a + b.pl, 0);
+            const balance = settings.cap + totalPL;
+            const wins = trades.filter(t => t.pl > 0).map(t => t.pl);
+            const losses = trades.filter(t => t.pl < 0).map(t => t.pl);
+
+            document.getElementById('stat-cap').innerText = `$${settings.cap}`;
+            document.getElementById('stat-bal').innerText = `$${balance.toFixed(2)}`;
+            document.getElementById('stat-perc').innerText = `${((totalPL/settings.cap)*100).toFixed(2)}%`;
+            document.getElementById('stat-lwin').innerText = `$${wins.length ? Math.max(...wins) : 0}`;
+            document.getElementById('stat-lloss').innerText = `$${losses.length ? Math.min(...losses) : 0}`;
+            document.getElementById('stat-mdd').innerText = `$${(settings.cap * (settings.mdd/100) + totalPL).toFixed(2)}`;
+            document.getElementById('stat-target').innerText = `$${(settings.cap * (settings.target/100) - totalPL).toFixed(2)}`;
+            document.getElementById('stat-wr').innerText = `${((wins.length / (trades.length || 1)) * 100).toFixed(1)}%`;
+
+            renderChart();
+        }
+
+        function renderChart() {
+            const ctx = document.getElementById('mainChart').getContext('2d');
+            let b = settings.cap;
+            let data = [b];
+            trades.forEach(t => { b += t.pl; data.push(b); });
+            if(window.ch) window.ch.destroy();
+            window.ch = new Chart(ctx, {
+                type: 'line',
+                data: { labels: data.map((_,i)=>i), datasets: [{ label: 'Equity Curve', data: data, borderColor: '#3b82f6', fill: true, backgroundColor: 'rgba(59, 130, 246, 0.05)', tension: 0.2 }] },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+        }
+
+        document.getElementById('tradeForm').onsubmit = (e) => {
+            e.preventDefault();
+            trades.push({
+                id: Date.now(),
+                date: document.getElementById('t-date').value,
+                asset: document.getElementById('t-asset').value.toUpperCase(),
+                pl: parseFloat(document.getElementById('t-pl').value) || 0,
+                status: document.getElementById('t-status').value,
+                link: document.getElementById('t-link').value,
+                type: document.getElementById('t-type').value
+            });
+            localStorage.setItem('trades', JSON.stringify(trades));
+            e.target.reset();
+            showSection('dashboard');
+        };
+
+        function renderHistory() {
+            const tbody = document.querySelector('#tradeTable tbody');
+            tbody.innerHTML = trades.sort((a,b)=>b.id-a.id).map(t => `
+                <tr>
+                    <td>${t.date}</td><td>${t.asset}</td><td>${t.type}</td>
+                    <td style="color:${t.pl >=0 ? 'var(--success)':'var(--danger)'}">${t.pl}$</td>
+                    <td>${t.status}</td>
+                    <td>${t.link ? `<a href="${t.link}" target="_blank" style="color:var(--accent)">View</a>` : '-'}</td>
+                    <td><button onclick="deleteTrade(${t.id})" style="color:var(--danger); background:none; border:none; cursor:pointer;">✖</button></td>
+                </tr>
+            `).join('');
+        }
+
+        function deleteTrade(id) {
+            trades = trades.filter(t => t.id !== id);
+            localStorage.setItem('trades', JSON.stringify(trades));
+            renderHistory();
+        }
+
+        function saveSettings() {
+            settings.cap = parseFloat(document.getElementById('s-cap').value) || 10000;
+            settings.mdd = parseFloat(document.getElementById('s-mdd').value) || 10;
+            settings.target = parseFloat(document.getElementById('s-target').value) || 10;
+            localStorage.setItem('settings', JSON.stringify(settings));
+            alert("تم التحديث");
+            showSection('dashboard');
+        }
+
+        function renderCalendar() {
+            const grid = document.getElementById('calendar-grid');
+            grid.innerHTML = '';
+            for(let i=1; i<=31; i++) {
+                grid.innerHTML += `<div class="day-box">Day ${i}</div>`;
+            }
+        }
+
+        setInterval(() => { document.getElementById('clock').innerText = new Date().toLocaleString('ar-SA'); }, 1000);
+        lucide.createIcons();
+        document.getElementById('s-cap').value = settings.cap;
+        showSection('dashboard');
+    </script>
+</body>
+</html>
